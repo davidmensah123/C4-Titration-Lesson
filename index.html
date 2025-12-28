@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titration Mastery: Complete Interactive Protocol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- MathJax for LaTeX rendering -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap');
+        
+        :root {
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc; 
+            color: #1e293b; 
+            scroll-behavior: smooth;
+        }
+
+        .glass-panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark-panel {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: white;
+            border-radius: 1.5rem;
+        }
+
+        .step-list { list-style: none; padding: 0; counter-reset: step-counter; }
+        .step-list li {
+            counter-increment: step-counter;
+            padding: 1rem 1.25rem;
+            background: white;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .step-list li::before {
+            content: counter(step-counter);
+            background: var(--accent);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .sort-item {
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .sort-item:active { cursor: grabbing; }
+        .sort-item.correct { border-color: var(--success); background-color: #f0fdf4; }
+        .sort-item.incorrect { border-color: var(--danger); background-color: #fef2f2; }
+
+        .chem-formula { font-family: 'serif'; font-style: italic; font-size: 1.2rem; }
+        .digital-data { font-family: 'JetBrains Mono', monospace; }
+
+        .reveal-content { display: none; margin-top: 0.75rem; padding: 0.75rem; background: #eff6ff; border-radius: 0.5rem; font-size: 0.85rem; color: #1e40af; border: 1px solid #bfdbfe; }
+
+        /* Step transitions */
+        .task-step { transition: all 0.5s ease; opacity: 0.5; pointer-events: none; }
+        .task-step.active { opacity: 1; pointer-events: auto; }
+        .task-step.completed { border-left: 4px solid var(--success); }
+        
+        .method-sub-step { border-left: 2px solid rgba(255,255,255,0.1); padding-left: 1rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-6xl mx-auto space-y-12">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">Titration</h1>
+                <p class="text-slate-500 mt-2 max-w-xl text-sm">Quantitative analysis to determine unknown concentrations through precise neutralization. Concordant results must be within $\pm 0.10 \text{ cm}^3$.</p>
+            </div>
+            <nav class="flex gap-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                <a href="#diagram" class="hover:text-blue-600 transition">Apparatus</a>
+                <a href="#method" class="hover:text-blue-600 transition">Method</a>
+                <a href="#curves" class="hover:text-blue-600 transition">Curves</a>
+                <a href="#sorter" class="hover:text-blue-600 transition">Sorter</a>
+                <a href="#calculation" class="hover:text-blue-600 transition">Analysis</a>
+            </nav>
+        </header>
+
+        <!-- APPARATUS & INDICATORS -->
+        <section id="diagram" class="grid lg:grid-cols-3 gap-8 items-stretch">
+            <div class="lg:col-span-2 glass-panel p-8 flex flex-col md:flex-row items-center gap-12">
+                <div class="relative bg-slate-50 rounded-2xl p-6 w-full md:w-1/2 text-center">
+                    <svg viewBox="0 0 200 250" class="w-full h-auto mx-auto max-w-[280px]">
+                        <rect x="150" y="20" width="4" height="210" fill="#cbd5e1" />
+                        <rect x="100" y="230" width="80" height="4" fill="#475569" />
+                        <rect x="94" y="30" width="8" height="150" fill="white" stroke="#94a3b8" stroke-width="0.5" />
+                        <rect x="94" y="50" width="8" height="130" fill="#3b82f6" fill-opacity="0.1" />
+                        <path d="M94 180 L102 180 L98 195 Z" fill="#94a3b8" />
+                        <path d="M85 230 L115 230 L105 200 L95 200 Z" fill="white" stroke="#94a3b8" stroke-width="1" />
+                        <path d="M87 228 L113 228 L106 205 L94 205 Z" fill="#ec4899" fill-opacity="0.2" />
+                        <g font-size="7" font-weight="700" fill="#64748b" text-anchor="start">
+                            <text x="110" y="45">BURETTE (Titrant)</text>
+                            <text x="160" y="125">RETORT STAND</text>
+                            <text x="120" y="215">CONICAL FLASK</text>
+                            <text x="110" y="245">WHITE TILE</text>
+                        </g>
+                    </svg>
+                </div>
+                <div class="space-y-6 w-full md:w-1/2">
+                    <h2 class="text-2xl font-bold">Standard Setup</h2>
+                    <p class="text-sm text-slate-500 leading-relaxed">The solution of known concentration in the burette is the <strong>titrant</strong>. The goal is to determine the <strong>end point</strong>—when acid and base have reacted completely.</p>
+                    <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                        <h4 class="text-[10px] font-black text-amber-700 uppercase mb-1">The Meniscus Rule</h4>
+                        <p class="text-xs text-amber-800 font-semibold italic">Always read volume from the bottom of the curve (meniscus) at eye level.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel p-8 space-y-6">
+                <h3 class="text-xl font-bold">Indicator Selection</h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-pink-50 border border-pink-100 rounded-xl">
+                        <h4 class="text-xs font-bold text-pink-600 mb-2">Phenolphthalein</h4>
+                        <div class="flex justify-between text-[10px] font-bold uppercase">
+                            <span>Acid: Clear</span>
+                            <span class="text-pink-500">Base: Pink</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-orange-50 border border-orange-100 rounded-xl">
+                        <h4 class="text-xs font-bold text-orange-600 mb-2">Methyl Orange</h4>
+                        <div class="flex justify-between text-[10px] font-bold uppercase">
+                            <span class="text-red-500">Acid: Red</span>
+                            <span class="text-orange-500">Base: Yellow</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 italic leading-tight">Universal indicator is unsuitable because its color change is too gradual for titrations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VERBATIM METHOD -->
+        <section id="method" class="space-y-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold">Method for a Simple Acid-Base Titration</h2>
+                <p class="text-slate-500 text-sm mt-2">Follow these steps precisely as outlined in the lesson documentation.</p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto glass-panel p-10 bg-slate-50/50">
+                <ul class="step-list">
+                    <li>Use a pipette and filler to add $25 \text{ cm}^3$ of base into a conical flask.</li>
+                    <li>Add drops of indicator and place flask on a white tile.</li>
+                    <li>Fill the burette with acid and note the initial volume.</li>
+                    <li>Slowly add the acid to the base whilst swirling.</li>
+                    <li>Add acid drop-wise at the colour change point until complete.</li>
+                    <li>Record the change in volume which is the titre value.</li>
+                    <li>Repeat steps until concordant values ($\pm 0.10 \text{ cm}^3$) are obtained.</li>
+                </ul>
+                <div class="mt-8 flex items-center gap-4 p-5 bg-blue-600 text-white rounded-2xl shadow-lg">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-check-double text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm uppercase tracking-wider">Precision Metric</h4>
+                        <p class="text-xs opacity-90">Concordant titre values must be within <strong>$0.10 \text{ cm}^3$</strong> of each other.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TITRATION CURVES -->
+        <section id="curves" class="space-y-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-slate-900">Titration Curves</h2>
+                <p class="text-slate-500 text-sm mt-2">Visualizing pH transitions during neutralization.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass-panel p-8 space-y-4">
+                    <h3 class="text-lg font-bold text-blue-600">Graph A: Acid added to Base</h3>
+                    <div class="bg-slate-50 p-4 rounded-xl border">
+                        <svg viewBox="0 0 300 250" class="w-full h-auto">
+                            <line x1="40" y1="20" x2="40" y2="220" stroke="#475569" stroke-width="2" />
+                            <line x1="40" y1="220" x2="280" y2="220" stroke="#475569" stroke-width="2" />
+                            <path d="M 45 30 L 140 30 Q 150 30 150 120 Q 150 210 160 210 L 270 210" fill="none" stroke="#3b82f6" stroke-width="3" />
+                            <text x="10" y="125" font-size="10" fill="#64748b" transform="rotate(-90 10 125)">pH Scale</text>
+                            <text x="120" y="240" font-size="10" fill="#64748b">Vol of Acid added</text>
+                            <text x="155" y="125" font-size="8" fill="#3b82f6" font-weight="bold">End Point</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="glass-panel p-8 space-y-4">
+                    <h3 class="text-lg font-bold text-blue-600">Graph B: Base added to Acid</h3>
+                    <div class="bg-slate-50 p-4 rounded-xl border">
+                        <svg viewBox="0 0 300 250" class="w-full h-auto">
+                            <line x1="40" y1="20" x2="40" y2="220" stroke="#475569" stroke-width="2" />
+                            <line x1="40" y1="220" x2="280" y2="220" stroke="#475569" stroke-width="2" />
+                            <path d="M 45 210 L 140 210 Q 150 210 150 120 Q 150 30 160 30 L 270 30" fill="none" stroke="#22c55e" stroke-width="3" />
+                            <text x="10" y="125" font-size="10" fill="#64748b" transform="rotate(-90 10 125)">pH Scale</text>
+                            <text x="120" y="240" font-size="10" fill="#64748b">Vol of Base added</text>
+                            <text x="155" y="125" font-size="8" fill="#22c55e" font-weight="bold">End Point</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE SORTER -->
+        <section id="sorter" class="space-y-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold">Titration Sequencing Challenge</h2>
+                <p class="text-slate-500 text-sm mt-2 italic">Drag and drop the steps below into the correct scientific order.</p>
+            </div>
+            <div class="max-w-2xl mx-auto space-y-4">
+                <div id="sortContainer" class="space-y-2"></div>
+                <div class="flex justify-center gap-4 mt-8">
+                    <button onclick="checkSorter()" class="px-10 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-200 uppercase text-xs">Verify Order</button>
+                    <button onclick="renderSorter()" class="px-10 py-3 bg-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-300 transition uppercase text-xs">Shuffle</button>
+                </div>
+                <p id="sorterMsg" class="text-center text-sm font-bold hidden pt-4"></p>
+            </div>
+        </section>
+
+        <!-- EXAMPLES & ANALYSIS -->
+        <section id="calculation" class="grid lg:grid-cols-2 gap-8">
+            <!-- Case Study: KOH -->
+            <div class="dark-panel p-10 space-y-8 overflow-hidden relative">
+                <div class="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl -mr-24 -mt-24"></div>
+                <h2 class="text-2xl font-bold">Case Study: KOH Titration</h2>
+                <p class="text-xs text-slate-400">Titrating $25 \text{ cm}^3$ KOH with $0.20 \text{ mol/dm}^3$ $H_2SO_4$.</p>
+                <div class="space-y-4">
+                    <table class="w-full text-xs digital-data border-collapse">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-white/10 text-left">
+                                <th class="pb-2">Titre</th><th class="pb-2">Rough</th><th class="pb-2">T1</th><th class="pb-2">T2</th><th class="pb-2">T3</th><th class="pb-2">T4</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-slate-200">
+                            <tr class="border-b border-white/5">
+                                <td class="py-3">Vol ($cm^3$)</td><td>27.80</td><td class="text-blue-400 font-bold">27.00</td><td>28.10</td><td class="text-blue-400 font-bold">27.10</td><td class="text-blue-400 font-bold">27.05</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-white/5 p-6 rounded-2xl border border-white/10 space-y-4">
+                    <div class="chem-formula">$$2KOH + H_2SO_4 \rightarrow K_2SO_4 + 2H_2O$$</div>
+                    
+                    <div class="space-y-4 text-xs font-medium text-slate-300">
+                        <div class="method-sub-step">
+                            <p class="text-blue-400 uppercase text-[9px] font-black tracking-widest mb-1">Step 1: Identify Concordant Results</p>
+                            <p>T1 ($27.00$), T3 ($27.10$), and T4 ($27.05$) are within $0.10 \text{ cm}^3$.</p>
+                        </div>
+                        <div class="method-sub-step">
+                            <p class="text-blue-400 uppercase text-[9px] font-black tracking-widest mb-1">Step 2: Calculate Mean Titre</p>
+                            <p>Mean $= \frac{27.00 + 27.10 + 27.05}{3} = 27.05 \text{ cm}^3$</p>
+                        </div>
+                        <div class="method-sub-step">
+                            <p class="text-blue-400 uppercase text-[9px] font-black tracking-widest mb-1">Step 3: Calculate Moles of Acid ($n = C \times V$)</p>
+                            <p>$n(H_2SO_4) = 0.20 \times \frac{27.05}{1000} = 0.00541 \text{ mol}$</p>
+                        </div>
+                        <div class="method-sub-step">
+                            <p class="text-blue-400 uppercase text-[9px] font-black tracking-widest mb-1">Step 4: Use Mole Ratio ($2:1$)</p>
+                            <p>$n(KOH) = 2 \times 0.00541 = 0.01082 \text{ mol}$</p>
+                        </div>
+                        <div class="method-sub-step">
+                            <p class="text-blue-400 uppercase text-[9px] font-black tracking-widest mb-1">Step 5: Calculate Unknown Concentration ($C = n / V$)</p>
+                            <p>$C(KOH) = \frac{0.01082}{0.025} = \mathbf{0.43 \text{ mol/dm}^3}$</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE CALCULATION PRACTICE -->
+            <div class="space-y-6">
+                <div class="glass-panel p-8 space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold text-blue-600">Interactive Calculation</h3>
+                        <button onclick="resetTask2()" class="text-[10px] font-bold text-slate-400 hover:text-blue-600 uppercase tracking-tighter underline">Reset</button>
+                    </div>
+                    
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Calculate the concentration of $Ca(OH)_2$ ($25 \text{ cm}^3$) if the mean titre was $28.125 \text{ cm}^3$ using $0.1 \text{ mol/dm}^3$ $HCl$.
+                        <br><span class="font-bold text-slate-700 italic">Equation: $$2HCl + Ca(OH)_2 \rightarrow CaCl_2 + 2H_2O$$</span>
+                    </p>
+
+                    <div class="space-y-6">
+                        <div id="taskStep1" class="task-step active p-4 bg-slate-50 border rounded-xl space-y-3">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">1: Calculate Moles of $HCl$ ($n = C \times V$)</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="ansStep1" placeholder="n(HCl) in mol" step="0.0001" class="flex-grow p-2 border rounded-lg text-sm digital-data">
+                                <button onclick="checkStep(1)" class="px-4 bg-blue-600 text-white font-bold rounded-lg text-xs uppercase">Check</button>
+                            </div>
+                        </div>
+                        <div id="taskStep2" class="task-step p-4 bg-slate-50 border rounded-xl space-y-3">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">2: Moles of $Ca(OH)_2$ (Ratio $2:1$)</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="ansStep2" placeholder="n(Base) in mol" step="0.0001" class="flex-grow p-2 border rounded-lg text-sm digital-data">
+                                <button onclick="checkStep(2)" class="px-4 bg-blue-600 text-white font-bold rounded-lg text-xs uppercase">Check</button>
+                            </div>
+                        </div>
+                        <div id="taskStep3" class="task-step p-4 bg-slate-50 border rounded-xl space-y-3">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">3: Concentration of $Ca(OH)_2$ ($C = n / V$)</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="ansStep3" placeholder="mol/dm³" step="0.001" class="flex-grow p-2 border rounded-lg text-sm digital-data">
+                                <button onclick="checkStep(3)" class="px-4 bg-emerald-600 text-white font-bold rounded-lg text-xs uppercase">Finish</button>
+                            </div>
+                        </div>
+                        <div id="taskFinalFeedback" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
+                            <p class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Success: $0.056 \text{ mol/dm}^3$</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONCEPT REVIEW SECTION -->
+                <div class="glass-panel p-8 space-y-6">
+                    <h3 class="text-xl font-bold text-slate-700">Concept Review</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-xs font-bold mb-2 uppercase text-slate-400">Why use a white tile?</p>
+                            <button onclick="reveal('ans1')" class="text-xs text-blue-600 font-bold hover:underline">Reveal</button>
+                            <p id="ans1" class="reveal-content italic">To accurately see the end point colour change clearly against a neutral background.</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold mb-2 uppercase text-slate-400">Why do a rough titre first?</p>
+                            <button onclick="reveal('ans2')" class="text-xs text-blue-600 font-bold hover:underline">Reveal</button>
+                            <p id="ans2" class="reveal-content italic">To find the approximate volume needed, allowing precision drops near the end point.</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold mb-2 uppercase text-slate-400">Why is universal indicator not suitable for titrations?</p>
+                            <button onclick="reveal('ans3')" class="text-xs text-blue-600 font-bold hover:underline">Reveal</button>
+                            <p id="ans3" class="reveal-content italic">It changes colour gradually over a wide range of $pH$ values, making it impossible to identify a sharp end point.</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold mb-2 uppercase text-slate-400">State the colour change for phenolphthalein from base to acid.</p>
+                            <button onclick="reveal('ans4')" class="text-xs text-blue-600 font-bold hover:underline">Reveal</button>
+                            <p id="ans4" class="reveal-content italic">It turns from <strong>Pink</strong> (base) to <strong>Colourless</strong> (acid) at the end point.</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold mb-2 uppercase text-slate-400">Why must we use concordant values to calculate the mean?</p>
+                            <button onclick="reveal('ans5')" class="text-xs text-blue-600 font-bold hover:underline">Reveal</button>
+                            <p id="ans5" class="reveal-content italic">To ensure high precision and accuracy by excluding the rough titre and any anomalous results that are not within $0.10 \text{ cm}^3$.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="mt-20 py-10 border-t border-slate-200 text-center text-[10px] font-black uppercase text-slate-400 tracking-[0.4em]">
+        Quantitative Chemistry Study Module &copy; 2025
+    </footer>
+
+    <script>
+        const originalMethod = [
+            "Use a pipette and filler to add 25cm³ of base into a conical flask.",
+            "Add drops of indicator and place flask on a white tile.",
+            "Fill the burette with acid and note the initial volume.",
+            "Slowly add the acid to the base whilst swirling.",
+            "Add acid drop-wise at the colour change point until complete.",
+            "Record the change in volume which is the titre value.",
+            "Repeat steps until concordant values (±0.10cm³) are obtained."
+        ];
+
+        function renderSorter() {
+            const shuffled = [...originalMethod].sort(() => Math.random() - 0.5);
+            const container = document.getElementById('sortContainer');
+            container.innerHTML = '';
+            shuffled.forEach((step) => {
+                const div = document.createElement('div');
+                div.className = "sort-item p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 text-xs font-medium";
+                div.draggable = true;
+                div.innerHTML = `<div class="text-slate-300"><i class="fa-solid fa-grip-vertical"></i></div><div class="flex-grow">${step}</div>`;
+                div.addEventListener('dragstart', e => { dragSrc = div; e.dataTransfer.effectAllowed = 'move'; });
+                div.addEventListener('dragover', e => { if (e.preventDefault) e.preventDefault(); return false; });
+                div.addEventListener('drop', function(e) {
+                    if (e.stopPropagation) e.stopPropagation();
+                    if (dragSrc !== this) {
+                        const temp = this.innerHTML;
+                        this.innerHTML = dragSrc.innerHTML;
+                        dragSrc.innerHTML = temp;
+                    }
+                    return false;
+                });
+                container.appendChild(div);
+            });
+        }
+
+        let dragSrc = null;
+        function checkSorter() {
+            const items = document.querySelectorAll('.sort-item');
+            let score = 0;
+            items.forEach((item, i) => {
+                if (item.children[1].innerText.trim() === originalMethod[i]) {
+                    item.className = "sort-item p-4 border rounded-xl flex items-center gap-4 text-xs font-medium correct";
+                    score++;
+                } else {
+                    item.className = "sort-item p-4 border rounded-xl flex items-center gap-4 text-xs font-medium incorrect";
+                }
+            });
+            const msg = document.getElementById('sorterMsg');
+            msg.classList.remove('hidden');
+            msg.innerText = score === 7 ? "✓ CORRECT" : `X ERROR (${score}/7)`;
+            msg.className = `text-center text-sm font-bold pt-4 ${score === 7 ? 'text-emerald-600' : 'text-red-600'}`;
+        }
+
+        function reveal(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+
+        const task2Answers = { step1: 0.0028125, step2: 0.00140625, step3: 0.05625 };
+
+        function checkStep(n) {
+            const input = document.getElementById(`ansStep${n}`);
+            const val = parseFloat(input.value);
+            const target = task2Answers[`step${n}`];
+            const tol = n === 3 ? 0.001 : 0.0000001;
+
+            if (Math.abs(val - target) < tol) {
+                const current = document.getElementById(`taskStep${n}`);
+                current.classList.add('completed');
+                current.classList.remove('active');
+                current.classList.replace('bg-slate-50', 'bg-emerald-50');
+                if (n < 3) document.getElementById(`taskStep${n+1}`).classList.add('active');
+                else document.getElementById('taskFinalFeedback').classList.remove('hidden');
+            } else {
+                input.classList.add('border-red-500', 'bg-red-50');
+                setTimeout(() => input.classList.remove('border-red-500', 'bg-red-50'), 1000);
+            }
+        }
+
+        function resetTask2() {
+            for(let i=1; i<=3; i++) {
+                const el = document.getElementById(`taskStep${i}`);
+                el.className = "task-step p-4 bg-slate-50 border rounded-xl space-y-3";
+                if(i===1) el.classList.add('active');
+                document.getElementById(`ansStep${i}`).value = '';
+            }
+            document.getElementById('taskFinalFeedback').classList.add('hidden');
+        }
+
+        renderSorter();
+    </script>
+</body>
+</html>
